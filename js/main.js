@@ -104,68 +104,63 @@ console.log('0 ?? 10 ->', nullishResult); // 0 (0 не null/undefined)
 // ===================================================================
 console.log('\n=== 6. Функції ===');
 
-/**
- * Повертає випадкове ціле число в діапазоні [min, max] включно.
- * Навчальна функція — не для криптографії.
+/*
+ * Реалізувати getRandomInt(min, max) для цілих меж min <= max.
+ * Результат – випадкове ціле число, включно з обома межами.
+ * Math.random() не повертає 1, тому використовуємо Math.floor, не Math.round.
+ * Навчальна функція — не для паролів чи токенів.
  */
 function getRandomInt(min, max) {
-  const low = Math.ceil(Math.min(min, max));
-  const high = Math.floor(Math.max(min, max));
-  return Math.floor(Math.random() * (high - low + 1)) + low;
+  return Math.floor(Math.random() * (max - min + 1)) + min;
 }
 
-/**
- * Формує привітання з повідомлення та імені.
+/*
+ * Реалізувати greetByName(msg, name).
+ * Результат поєднує повідомлення та ім'я через кому і пробіл.
  */
 function greetByName(msg, name) {
-  return `${msg}, ${name}!`;
+  return `${msg}, ${name}`;
 }
 
-/**
- * Додає два десяткові рядки через BigInt і повертає результат рядком.
+/*
+ * Реалізувати sumBigIntegers(numStr1, numStr2).
+ * Аргументи – десяткові рядки; результат – сума типу BigInt.
  */
-function sumBigIntegers(a, b) {
-  return (BigInt(a) + BigInt(b)).toString();
+function sumBigIntegers(numStr1, numStr2) {
+  return BigInt(numStr1) + BigInt(numStr2);
 }
 
-// --- getRandomInt ---
-const rand1 = getRandomInt(1, 6);
-console.log('getRandomInt(1, 6) ->', rand1, '| очікується 1..6:', rand1 >= 1 && rand1 <= 6); // true
+// --- getRandomInt: кілька викликів для 1..10, 40..50 і 1..100 ---
+const ranges = [
+  [1, 10],
+  [40, 50],
+  [1, 100],
+];
 
-const rand2 = getRandomInt(5, 5);
-console.log('getRandomInt(5, 5) ->', rand2, '| очікується 5:', rand2 === 5); // true
+for (const [min, max] of ranges) {
+  const samples = [];
+  let allInRange = true;
 
-// Перевірка діапазону на 1000 викликах
-let allInRange = true;
-for (let i = 0; i < 1000; i++) {
-  const n = getRandomInt(0, 10);
-  if (n < 0 || n > 10 || !Number.isInteger(n)) {
-    allInRange = false;
-    break;
+  for (let i = 0; i < 1000; i++) {
+    const n = getRandomInt(min, max);
+    if (i < 5) samples.push(n);
+    if (!Number.isInteger(n) || n < min || n > max) allInRange = false;
   }
+
+  console.log(
+    `getRandomInt(${min}, ${max}) -> ${samples.join(', ')} | очікується ціле ${min}..${max}, 1000 викликів у діапазоні:`,
+    allInRange,
+  ); // true
 }
-console.log('getRandomInt(0, 10) x1000 — усі в діапазоні:', allInRange); // true
 
 // --- greetByName ---
-const greeting1 = greetByName('Привіт', 'Олена');
-console.log(greeting1, '| очікується "Привіт, Олена!":', greeting1 === 'Привіт, Олена!'); // true
-
-const greeting2 = greetByName('Hello', 'John');
-console.log(greeting2, '| очікується "Hello, John!":', greeting2 === 'Hello, John!'); // true
+const greeting = greetByName('Hi', 'John');
+console.log(`greetByName('Hi', 'John') -> '${greeting}' | очікується 'Hi, John':`, greeting === 'Hi, John'); // true
 
 // --- sumBigIntegers ---
-const big1 = sumBigIntegers('9007199254740993', '1');
+const bigSum = sumBigIntegers('9007199254740991', '9007199254740991');
 console.log(
-  "sumBigIntegers('9007199254740993', '1') ->",
-  big1,
-  '| очікується 9007199254740994:',
-  big1 === '9007199254740994',
+  `sumBigIntegers('9007199254740991', '9007199254740991') -> ${bigSum}n | очікується 18014398509481982n:`,
+  bigSum === 18014398509481982n,
 ); // true
-
-const big2 = sumBigIntegers('123456789012345678901234567890', '987654321098765432109876543210');
-console.log(
-  'sumBigIntegers(30-значні числа) ->',
-  big2,
-  '| очікується 1111111110111111111011111111100:',
-  big2 === '1111111110111111111011111111100',
-); // true
+console.log('typeof результату:', typeof bigSum); // bigint
